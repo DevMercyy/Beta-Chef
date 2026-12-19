@@ -9,7 +9,16 @@ const schema = z.object({
   available_ingredients: z.array(z.string()).default([]),
   equipment: z.array(z.string()).default([]),
   dietary_preferences: z.array(z.string()).default([]),
-  preferred_category: z.string().optional(),
+  preferred_category: z.enum([
+    "breakfast",
+    "lunch",
+    "dinner",
+    "snack",
+    "one_pot",
+    "hostel_friendly",
+    "high_protein",
+    "quick_meal",
+  ]).optional(),
   prep_time_max_minutes: z.number().optional(),
 });
 
