@@ -1,13 +1,13 @@
 "use client";
-import { use, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { Navbar, BottomNav } from "@/components/layout/Navbar";
 import { ArrowLeft, TrendingUp, MapPin, Loader2, Sparkles, AlertCircle } from "lucide-react";
 import { DEMO_INGREDIENTS, DEMO_PRICES, DEMO_LOCATIONS } from "@/lib/data/seed-data";
 import { useGemini } from "@/hooks/useGemini";
 
-export default function IngredientDetailPage({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = use(params);
+export default function IngredientDetailPage({ params }: { params: { slug: string } }) {
+  const { slug } = params;
   const ingredient = DEMO_INGREDIENTS.find(i => i.slug === slug);
   const [selectedLocation, setSelectedLocation] = useState("loc-ibadan");
   const [substitutions, setSubstitutions] = useState<unknown[]>([]);

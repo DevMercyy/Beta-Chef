@@ -1,12 +1,11 @@
 "use client";
-import { use, useState } from "react";
 import Link from "next/link";
 import { Navbar, BottomNav } from "@/components/layout/Navbar";
 import { Clock, Users, ChefHat, ArrowLeft, CheckCircle, Circle, Zap, AlertCircle } from "lucide-react";
 import { DEMO_RECIPES } from "@/lib/data/seed-data";
 
-export default function RecipeDetailPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = use(params);
+export default function RecipeDetailPage({ params }: { params: { id: string } }) {
+  const { id } = params;
   const recipe = DEMO_RECIPES.find(r => r.slug === id);
   const [activeStep, setActiveStep] = useState(0);
   const [checkedIngredients, setCheckedIngredients] = useState<Set<number>>(new Set());
