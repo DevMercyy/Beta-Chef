@@ -10,6 +10,7 @@ const SOURCE_LABELS: Record<string, { label: string; color: string }> = {
   estimated: { label: "Estimated", color: "bg-yellow-100 text-yellow-700" },
   verified_vendor: { label: "Verified", color: "bg-green-100 text-green-700" },
   physical_market: { label: "Market", color: "bg-orange-100 text-orange-700" },
+  delivery_platform: { label: "Delivery listing", color: "bg-blue-100 text-blue-700" },
 };
 
 const CATEGORIES = ["all","grains","vegetables","fruits","meat","fish","legumes","tubers","cooking_oils","spices","dairy"];
@@ -20,6 +21,7 @@ export default function IngredientsPage() {
   const [location, setLocation] = useState("loc-ibadan");
   const [aiLoading, setAiLoading] = useState(false);
   const [aiPrices, setAiPrices] = useState<typeof DEMO_PRICES>([]);
+  const [priceError, setPriceError] = useState("");
 
   const filteredIngredients = DEMO_INGREDIENTS.filter(ing => {
     if (search && !ing.name.toLowerCase().includes(search.toLowerCase())) return false;
@@ -34,11 +36,16 @@ export default function IngredientsPage() {
 
   const fetchAIPrices = async () => {
     setAiLoading(true);
+    setPriceError("");
     try {
       const res = await fetch("/api/ingredients", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ location_id: location }) });
       const data = await res.json();
-      if (data.prices) setAiPrices(data.prices);
-    } catch { /* silently fall back to demo */ }
+      if (!res.ok) throw new Error(data.error ?? "Could not search for current listings.");
+      setAiPrices(data.prices ?? []);
+      if (!data.prices?.length) setPriceError("No current price listings with source links were found. Existing illustrative estimates are shown separately.");
+    } catch (error) {
+      setPriceError(error instanceof Error ? error.message : "Could not search for current listings.");
+    }
     finally { setAiLoading(false); }
   };
 
@@ -79,13 +86,14 @@ export default function IngredientsPage() {
           <button onClick={fetchAIPrices} disabled={aiLoading}
             className="flex items-center gap-2 bg-forest-green/10 text-forest-green px-4 py-2 rounded-xl text-sm font-semibold hover:bg-forest-green/20 transition-colors disabled:opacity-50">
             <RefreshCw className={`w-4 h-4 ${aiLoading ? "animate-spin" : ""}`} />
-            {aiLoading ? "Fetching live prices…" : `Refresh Prices for ${locationName}`}
+            {aiLoading ? "Searching web listings…" : `Search Prices for ${locationName}`}
           </button>
+          {priceError && <p role="status" className="text-sm text-charcoal/70">{priceError}</p>}
         </div>
 
         <div className="bg-soft-orange/10 border border-soft-orange/20 rounded-xl p-3 mb-6 flex items-start gap-2 text-sm text-charcoal">
           <AlertCircle className="w-4 h-4 text-soft-orange flex-shrink-0 mt-0.5" />
-          <span>Prices below are <strong>illustrative estimates</strong>. Use the refresh button to fetch the latest information via Gemini AI, or contribute a price via the Community page.</span>
+          <span>Search-backed listings are <strong>unverified</strong> and may not reflect current stock or prices. Open the source listing to confirm before buying. Existing sample prices are illustrative estimates.</span>
         </div>
 
         {/* Ingredient Grid */}
@@ -110,7 +118,9 @@ export default function IngredientsPage() {
                         <div key={p.id} className="flex items-center justify-between bg-muted rounded-xl px-3 py-2">
                           <div>
                             <p className="text-sm font-medium text-charcoal">₦{p.price.toLocaleString()} / {p.quantity} {p.unit}</p>
-                            <p className="text-xs text-charcoal/50">{p.vendor ?? "Unknown vendor"}</p>
+                            <p className="text-xs text-charcoal/50">
+                              {p.source_url ? <a href={p.source_url} target="_blank" rel="noreferrer" className="underline">{p.vendor ?? "Open source listing"}</a> : p.vendor ?? "Unknown vendor"}
+                            </p>
                           </div>
                           <span className={`text-xs px-2 py-1 rounded-full font-medium ${src.color}`}>{src.label}</span>
                         </div>

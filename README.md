@@ -4,8 +4,8 @@
 AI-powered hyper-local cooking and budget meal planning for Nigerian university students.
 
 ## Features
-- **Budget Meal Planner** — Enter a naira budget, get Gemini-powered meal recommendations
-- **Ingredient Price Intelligence** — Prices from Nigerian markets (Ibadan, Lagos, Abeokuta, Ile-Ife, Akure)
+- **Budget Meal Planner** — Gemini recommendations grounded in web search for recipes and price listings
+- **Ingredient Price Intelligence** — Search-grounded listings for Nigerian ingredients, with source links
 - **Community Reporting** — Students submit and verify local market prices
 - **Recipe Library** — 50+ Nigerian recipes filtered by budget, equipment and prep time
 - **Ingredient Substitution** — AI-powered cheaper alternatives via Gemini Flash
@@ -16,7 +16,7 @@ AI-powered hyper-local cooking and budget meal planning for Nigerian university 
 - Next.js 15 · React 19 · TypeScript
 - Tailwind CSS · shadcn/ui
 - Supabase (Auth + PostgreSQL)
-- Google Gemini Flash API
+- Google Gemini API with Google Search grounding
 - Recharts · Lucide React · Zustand
 
 ## Setup
@@ -80,9 +80,9 @@ Add all environment variables in Vercel dashboard.
 ## API Routes
 | Endpoint | Method | Description |
 |---|---|---|
-| `/api/meal-planner` | POST | Generate meal recommendations via Gemini |
-| `/api/ingredients` | POST | Fetch AI-estimated ingredient prices |
-| `/api/recipes` | GET/POST | Recipe data and AI generation |
+| `/api/meal-planner` | POST | Generate web-grounded meal recommendations with source links |
+| `/api/ingredients` | POST | Search public web listings for ingredient prices |
+| `/api/recipes` | GET/POST | Recipe data and web-grounded recipe generation |
 | `/api/gemini` | POST | Direct Gemini chat interface |
 | `/api/substitutions` | POST | Find cheaper ingredient alternatives |
 | `/api/price-submissions` | POST | Submit community price report |
@@ -92,5 +92,6 @@ See `.env.example` for all required variables. Never commit `.env.local`.
 
 ## Notes
 - All demo prices are illustrative estimates labelled clearly
-- Gemini API key must be valid for meal planner and substitution features to work
+- Search-grounded prices are unverified listings, not a live Glovo feed; confirm price and stock on the linked merchant page
+- Gemini API key must be valid and have Google Search grounding access enabled for web-grounded features
 - Supabase auth and database are optional for browsing — required for saving and community features

@@ -27,8 +27,13 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const parsed = schema.safeParse(body);
     if (!parsed.success) return NextResponse.json({ error: "Invalid request", details: parsed.error.flatten() }, { status: 400 });
-    const recommendations = await generateMealRecommendations(parsed.data);
-    return NextResponse.json({ recommendations, source: "gemini_flash", timestamp: new Date().toISOString() });
+    const { recommendations, sources } = await generateMealRecommendations(parsed.data);
+    return NextResponse.json({
+      recommendations,
+      sources,
+      source: "google_search_grounded",
+      timestamp: new Date().toISOString(),
+    });
   } catch (error) {
     console.error("Meal planner error:", error);
     return NextResponse.json({ error: "Failed to generate recommendations. Please try again." }, { status: 500 });
