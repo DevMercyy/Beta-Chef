@@ -1,4 +1,5 @@
 "use client";
+import { useState } from "react";
 import Link from "next/link";
 import { Navbar, BottomNav } from "@/components/layout/Navbar";
 import { Clock, Users, ChefHat, ArrowLeft, CheckCircle, Circle, Zap, AlertCircle } from "lucide-react";
