@@ -14,6 +14,7 @@ interface Recommendation {
   ingredients: IngItem[]; steps: Step[]; missing_ingredients: { name: string; cost: number; unit: string }[];
   remaining_budget: number; confidence: string; price_data_complete: boolean; notes: string;
 }
+interface ResearchSource { title: string; url: string }
 
 function MealPlannerInner() {
   const params = useSearchParams();
@@ -26,6 +27,7 @@ function MealPlannerInner() {
   const [dietary, setDietary] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
   const [results, setResults] = useState<Recommendation[]>([]);
+  const [sources, setSources] = useState<ResearchSource[]>([]);
   const [selected, setSelected] = useState<Recommendation | null>(null);
   const [error, setError] = useState("");
   const [activeStep, setActiveStep] = useState(0);
@@ -42,7 +44,7 @@ function MealPlannerInner() {
   const toggleDietary = (id: string) => setDietary(p => p.includes(id) ? p.filter(d => d !== id) : [...p, id]);
 
   const handleSubmit = async () => {
-    setLoading(true); setError(""); setResults([]); setSelected(null);
+    setLoading(true); setError(""); setResults([]); setSources([]); setSelected(null);
     try {
       const res = await fetch("/api/meal-planner", {
         method: "POST",
@@ -52,6 +54,7 @@ function MealPlannerInner() {
       const data = await res.json();
       if (data.error) throw new Error(data.error);
       setResults(data.recommendations ?? []);
+      setSources(data.sources ?? []);
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : "Failed to generate recommendations. Please try again.");
     } finally { setLoading(false); }
@@ -181,6 +184,18 @@ function MealPlannerInner() {
             {results.length > 0 && (
               <div>
                 <h2 className="font-display font-bold text-xl text-charcoal mb-4">✨ Your Meal Recommendations</h2>
+                {sources.length > 0 && (
+                  <div className="bg-white rounded-xl border border-border p-4 mb-4 text-sm">
+                    <p className="font-semibold text-charcoal mb-2">Web research sources (verify listing prices)</p>
+                    <ul className="space-y-1">
+                      {sources.map(source => (
+                        <li key={source.url}>
+                          <a href={source.url} target="_blank" rel="noreferrer" className="text-forest-green underline">{source.title}</a>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
                 <div className="space-y-4">
                   {results.map((rec, i) => (
                     <div key={i} className="bg-white rounded-2xl p-5 border border-border hover:shadow-lg transition-shadow cursor-pointer" onClick={() => setSelected(rec)}>
